@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תיק סודי: בית המשפט לזכויות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#161f33;
+    --navy-2:#1f2c49;
+    --navy-3:#283a61;
+    --parchment:#f3ead9;
+    --parchment-2:#ece0c8;
+    --ink:#2a2118;
+    --ink-soft:#534535;
+    --gold:#c9a227;
+    --gold-light:#e8c873;
+    --burgundy:#7c2d3a;
+    --burgundy-light:#a8475a;
+    --green-ok:#3f6b4a;
+    --cream:#f1e9d8;
+    --shadow: 0 18px 40px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(circle at 50% -10%, var(--navy-3), var(--navy) 55%, #0e1422 100%);
+    color:var(--cream);
+    font-family:'Rubik',sans-serif;
+    min-height:100vh;
+    direction:rtl;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Frank Ruhl Libre',serif;}
+  #app{
+    max-width:760px;
+    margin:0 auto;
+    padding:28px 18px 70px;
+    min-height:100vh;
+  }
+  .screen{display:none;animation:fadeIn .5s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- INTRO ---------- */
+  .seal{
+    width:104px;height:104px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 60%, #8a6c14 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-size:46px;margin:0 auto 18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.4), inset 0 0 0 4px rgba(255,255,255,.15);
+  }
+  .intro-title{text-align:center;font-size:clamp(28px,6vw,40px);font-weight:900;margin:0 0 6px;color:var(--gold-light);letter-spacing:.5px;}
+  .intro-sub{text-align:center;color:var(--cream);opacity:.85;font-size:15px;margin-bottom:28px;}
+  .intro-card{
+    background:var(--parchment);
+    color:var(--ink);
+    border-radius:6px;
+    padding:26px 24px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .intro-card:before{
+    content:"";position:absolute;inset:0;border-radius:6px;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 2px, transparent 2px 4px);
+    pointer-events:none;
+  }
+  .intro-card h2{margin-top:0;font-size:22px;}
+  .intro-card ul{padding-right:20px;line-height:1.9;font-size:15.5px;}
+  .intro-card li{margin-bottom:6px;}
+  .btn{
+    display:inline-block;border:none;cursor:pointer;
+    font-family:'Rubik',sans-serif;font-weight:700;font-size:16px;
+    padding:13px 30px;border-radius:8px;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    color:#2a2118;
+    box-shadow:0 8px 18px rgba(201,162,39,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 22px rgba(201,162,39,.45);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-row{text-align:center;margin-top:24px;}
+  .btn-ghost{
+    background:transparent;border:1.5px solid var(--gold);color:var(--gold-light);
+    box-shadow:none;
+  }
+
+  /* ---------- CASE FILE ---------- */
+  .case-tab{
+    display:inline-block;background:var(--burgundy);color:var(--cream);
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:13px;
+    padding:6px 16px;border-radius:6px 6px 0 0;margin-right:6px;letter-spacing:.5px;
+  }
+  .case-file{
+    background:var(--parchment);color:var(--ink);border-radius:4px 10px 10px 10px;
+    padding:24px;box-shadow:var(--shadow);position:relative;
+  }
+  .case-file h3{margin:4px 0 10px;font-size:20px;}
+  .case-text{font-size:16.5px;line-height:1.8;color:var(--ink-soft);}
+  .progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--cream);opacity:.8;font-size:13px;}
+  .progress-bar{height:6px;background:var(--navy-3);border-radius:4px;overflow:hidden;margin-bottom:18px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:width .4s ease;}
+
+  .step-label{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;color:var(--burgundy);
+    font-size:14px;margin-bottom:8px;
+  }
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px;}
+  .chip{
+    border:2px solid var(--navy-3);background:#fff;color:var(--ink);
+    border-radius:30px;padding:9px 16px;font-size:14.5px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:6px;transition:.15s;user-select:none;
+  }
+  .chip:hover{border-color:var(--gold);}
+  .chip.selected{background:var(--navy);color:var(--cream);border-color:var(--navy);}
+  .chip.correct{background:var(--green-ok);color:#fff;border-color:var(--green-ok);}
+  .chip.wrong{background:var(--burgundy);color:#fff;border-color:var(--burgundy);animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .hint{background:#fff7e3;border:1px dashed var(--gold);padding:10px 14px;border-radius:8px;font-size:14px;color:var(--ink-soft);margin-top:10px;display:none;}
+
+  /* scale */
+  .scale-zone{margin:26px 0 10px;text-align:center;}
+  .scale-stage{position:relative;height:200px;display:flex;justify-content:center;align-items:flex-end;}
+  .pillar-foot{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:130px;height:22px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 30%, var(--gold-light), var(--gold) 65%, #8a6c14 100%);
+    box-shadow:0 6px 10px rgba(0,0,0,.35);
+  }
+  .pillar{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+    width:13px;height:104px;border-radius:5px;
+    background:linear-gradient(90deg,#8a6c14,var(--gold-light) 45%,var(--gold) 60%,#8a6c14);
+  }
+  .pillar-collar{
+    position:absolute;bottom:64px;left:50%;transform:translateX(-50%);
+    width:30px;height:9px;border-radius:5px;
+    background:linear-gradient(90deg,#8a6c14,var(--gold-light),var(--gold));
+  }
+  .finial{
+    position:absolute;bottom:120px;left:50%;transform:translateX(-50%);
+    width:17px;height:17px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 70%);
+    box-shadow:0 2px 5px rgba(0,0,0,.35);
+  }
+  .beam{
+    position:absolute;bottom:128px;width:240px;height:9px;border-radius:5px;
+    background:linear-gradient(90deg,var(--gold-light),var(--gold),var(--gold-light));
+    box-shadow:0 2px 4px rgba(0,0,0,.25);
+    transform-origin:center center;transition:transform .15s ease;
+  }
+  .beam:before,.beam:after{
+    content:"";position:absolute;top:-3px;width:15px;height:15px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 70%);
+  }
+  .beam:before{left:-3px;}
+  .beam:after{right:-3px;}
+  .pan-wrap{
+    position:absolute;top:6px;width:96px;
+    display:flex;flex-direction:column;align-items:center;
+    transition:transform .15s ease;
+  }
+  .pan-wrap.pan-a{left:-42px;}
+  .pan-wrap.pan-b{right:-42px;}
+  .chain-v{position:relative;width:54px;height:30px;}
+  .chain-v span{
+    position:absolute;top:0;width:1.5px;height:32px;background:var(--gold);
+    transform-origin:top center;
+  }
+  .chain-v span:first-child{left:6px;transform:rotate(13deg);}
+  .chain-v span:last-child{right:6px;transform:rotate(-13deg);}
+  .bowl{
+    width:78px;height:34px;margin-top:-4px;
+    border:3px solid var(--gold);border-top:none;border-radius:0 0 50px 50px;
+    background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.1));
+    box-shadow:inset 0 -8px 12px rgba(0,0,0,.18), 0 3px 6px rgba(0,0,0,.25);
+  }
+  .pan-name{
+    margin-top:7px;font-size:12px;font-weight:700;color:var(--cream);
+    text-align:center;line-height:1.2;max-width:96px;
+  }
+  .slider-row{margin-top:18px;}
+  .slider-labels{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  input[type=range]{width:100%;accent-color:var(--gold);height:6px;direction:ltr;}
+  .range-track{position:relative;height:18px;margin-top:8px;}
+  .range-marker{
+    position:absolute;top:6px;height:6px;border-radius:4px;
+    background:rgba(201,162,39,.5);border:1px solid var(--gold);
+    opacity:0;transition:opacity .5s ease;
+  }
+  .range-marker.show{opacity:1;}
+  .range-marker-label{position:absolute;top:-15px;right:0;font-size:10.5px;color:var(--gold-light);white-space:nowrap;}
+  .slider-feedback{
+    display:none;margin-top:10px;background:#fff;border-radius:8px;padding:11px 14px;
+    font-size:13.5px;color:var(--ink);line-height:1.6;border-right:4px solid var(--gold);
+  }
+  .slider-feedback b{color:var(--burgundy);}
+
+  /* verdict */
+  .verdict-box{margin-top:18px;background:#fff;border-right:5px solid var(--burgundy);border-radius:6px;padding:16px 18px;color:var(--ink);}
+  .verdict-box h4{margin:0 0 6px;font-family:'Frank Ruhl Libre',serif;color:var(--burgundy);font-size:16px;}
+  .verdict-box p{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink-soft);}
+  .real-ruling{margin-top:10px;background:var(--navy);color:var(--cream);border-radius:6px;padding:12px 16px;font-size:13.5px;line-height:1.7;}
+  .real-ruling b{color:var(--gold-light);}
+
+  .reason-grid{display:grid;gap:10px;margin-top:14px;}
+  .reason-card{
+    background:#fff;border:2px solid var(--navy-3);border-radius:8px;padding:12px 14px;
+    cursor:pointer;font-size:14.5px;color:var(--ink);transition:.15s;
+    display:flex;align-items:center;gap:10px;
+  }
+  .reason-card:hover{border-color:var(--gold);}
+  .reason-card.correct{background:#eaf3ec;border-color:var(--green-ok);color:var(--green-ok);font-weight:700;}
+  .reason-card.wrong-pick{background:#fbeceb;border-color:var(--burgundy);color:var(--burgundy);}
+  .check-icon{
+    width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    border:2px solid #ccc;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:transparent;background:#fff;
+  }
+  .reason-card.correct .check-icon{border-color:var(--green-ok);background:var(--green-ok);color:#fff;}
+  .reason-card.correct .check-icon:after{content:"✔";}
+  .reason-card.wrong-pick .check-icon{border-color:var(--burgundy);background:var(--burgundy);color:#fff;}
+  .reason-card.wrong-pick .check-icon:after{content:"✕";}
+  .reason-feedback{
+    display:none;margin-top:12px;background:#fff;border-radius:8px;padding:11px 14px;
+    font-size:13.5px;color:var(--ink);line-height:1.6;border-right:4px solid var(--green-ok);
+  }
+  .reason-feedback b{color:var(--green-ok);}
+
+  textarea{
+    width:100%;border:2px solid var(--navy-3);border-radius:8px;padding:10px 12px;
+    font-family:'Rubik',sans-serif;font-size:14.5px;min-height:60px;resize:vertical;color:var(--ink);
+  }
+
+  .stamp{
+    position:absolute;top:18px;left:18px;width:74px;height:74px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--burgundy-light), var(--burgundy) 70%);
+    color:var(--cream);display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:11px;line-height:1.1;
+    transform:rotate(-18deg) scale(0);box-shadow:0 6px 14px rgba(0,0,0,.35);
+    transition:transform .45s cubic-bezier(.34,1.56,.64,1);
+    border:2px solid var(--gold-light);
+  }
+  .stamp.show{transform:rotate(-18deg) scale(1);}
+
+  .score-pill{
+    display:inline-flex;align-items:center;gap:6px;background:var(--navy-3);color:var(--gold-light);
+    border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;
+  }
+
+  /* interstitial */
+  .gold-rule{
+    background:var(--parchment);color:var(--ink);border-radius:8px;padding:26px;text-align:center;box-shadow:var(--shadow);
+  }
+  .gold-rule .icon{font-size:34px;}
+  .gold-rule h3{margin:8px 0 10px;color:var(--burgundy);}
+  .gold-rule p{font-size:15.5px;line-height:1.8;color:var(--ink-soft);margin:0;}
+
+  /* end screen */
+  .profile-bar-row{margin:10px 0 16px;}
+  .profile-bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--cream);opacity:.9;}
+  .profile-bar{height:10px;background:var(--navy-3);border-radius:6px;overflow:hidden;}
+  .profile-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:6px;}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;}
+  .badge{
+    background:var(--parchment);color:var(--ink);border-radius:10px;padding:12px 10px;width:104px;text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .badge .b-icon{font-size:26px;}
+  .badge .b-name{font-size:11.5px;font-weight:700;margin-top:4px;line-height:1.2;}
+  .certificate{
+    background:var(--parchment);color:var(--ink);border-radius:6px;padding:30px 24px;text-align:center;
+    box-shadow:var(--shadow);border:3px double var(--gold);margin-top:10px;
+  }
+  .certificate h2{color:var(--burgundy);margin:6px 0;}
+  .certificate input{
+    border:none;border-bottom:2px solid var(--gold);background:transparent;text-align:center;
+    font-family:'Frank Ruhl Libre',serif;font-size:20px;color:var(--ink);padding:4px;width:80%;
+  }
+  @media print{
+    body{background:#fff;}
+    #app > *:not(#screen-end){display:none !important;}
+    .btn-row, .badges, .gold-rule, .progress-row, .progress-bar{display:none !important;}
+  }
+  footer.note{text-align:center;font-size:12px;opacity:.5;margin-top:30px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== INTRO ===== -->
+  <div class="screen active" id="screen-intro">
+    <div class="seal">⚖️</div>
+    <h1 class="intro-title">תיק סודי: בית המשפט לזכויות</h1>
+    <p class="intro-sub">היום אתם נכנסים לתפקיד שופטי בג"ץ צעירים</p>
+    <div class="intro-card">
+      <h2>איך זה עובד?</h2>
+      <ul>
+        <li>🗂️ בכל תיק תקראו אירוע אמיתי שבו שתי זכויות מתנגשות</li>
+        <li>⚖️ תזהו אילו זכויות נפגעות, ותכריעו עד כמה כל אחת צריכה לגבור</li>
+        <li>📜 תקבלו פסק דין מנומק, ותבחרו את הנימוק החזק ביותר</li>
+        <li>🏅 בסוף תקבלו פרופיל משפטי אישי ותעודת שופט/ת</li>
+      </ul>
+      <p style="margin-bottom:0;font-size:14px;color:var(--ink-soft);">אין כאן תשובה אחת "נכונה" בהכרעה עצמה — אבל כל הכרעה צריכה נימוק.</p>
+    </div>
+    <div class="btn-row"><button class="btn" onclick="startGame()">▶ התחילו בתיק הראשון</button></div>
+  </div>
+
+  <!-- ===== GAME ===== -->
+  <div class="screen" id="screen-game"></div>
+
+  <!-- ===== INTERSTITIAL ===== -->
+  <div class="screen" id="screen-rule"></div>
+
+  <!-- ===== END ===== -->
+  <div class="screen" id="screen-end"></div>
+
+  <footer class="note">שופטי בג"ץ הצעירים · משחק לימודי בנושא התנגשות זכויות</footer>
+</div>
+
+<script>
+const RIGHTS = {
+  life:      {name:'חיים וביטחון', icon:'🛡️'},
+  property:  {name:'קניין', icon:'💰'},
+  dignity:   {name:'כבוד ושם טוב', icon:'🎭'},
+  privacy:   {name:'פרטיות', icon:'🔒'},
+  equality:  {name:'שוויון', icon:'⚖️'},
+  thought:   {name:'חופש דעה ומחשבה', icon:'💭'},
+  movement:  {name:'חופש תנועה', icon:'🚶'},
+  expression:{name:'חופש ביטוי וזכות הציבור לדעת', icon:'📢'}
+};
+
+const CASES = [
+{
+  title:'תיק מס׳ 1 — הבדיקה בכניסה לקניון',
+  text:'מאבטח בקניון בודק את התיק האישי של כל מבקר, לפני שהוא מאפשר לו להיכנס.',
+  correctPair:['privacy','life'],
+  sideA:'privacy', sideB:'life',
+  sliderA:'פרטיות מלאה — בלי בדיקות', sliderB:'ביטחון מלא — בדיקה לכולם',
+  hint:'איזו זכות נפגעת מהבדיקה בתיק? ואיזו זכות מנסה הבדיקה להגן עליה?',
+  verdict:'בית המשפט בוחן אם הבדיקה הכרחית וסבירה לשמירה על ביטחון כל המבקרים. ככל שהסיכון גדול יותר — כך גדלה ההצדקה לבדיקה, אך יש לבצע אותה בצורה שפוגעת כמה שפחות בפרטיות, ובלי הפליה בין מבקרים.',
+  real:'בפועל, בתי המשפט מאשרים בדיקות ביטחוניות סבירות במקומות ציבוריים, כל עוד הן מתבצעות בצורה שווה לכל המבקרים ולא חורגת מהנדרש.',
+  reasons:[
+    'כי ביטחון הוא תמיד הזכות החשובה ביותר',
+    'כי המאבטח הוא בעל סמכות, אז הוא קובע',
+    {t:'כי הפגיעה בפרטיות קטנה יחסית, לעומת התועלת הביטחונית לכל המבקרים', ok:true},
+    'כי כך נוהגים בכל הקניונים'
+  ],
+  bonus:'איך אפשר לבדוק ביטחון בכניסה לקניון בלי לפגוע בפרטיות יותר מהנדרש?',
+  courtRange:[55,75],
+  bonusModel:'אפשר לבדוק רק תיקים גדולים, או להשתמש בגלאי מתכלים שלא דורש פתיחת התיק.'
+},
+{
+  title:'תיק מס׳ 2 — הטלפון של הילד',
+  text:'אמא בודקת בטלפון של בנה באילו אתרים הוא גלש ועל מה הוא התכתב בוואטסאפ.',
+  correctPair:['privacy','life'],
+  sideA:'privacy', sideB:'life',
+  sliderA:'🛡️ שמירה מלאה על פרטיות הילד', sliderB:'🛡️ פיקוח הורי להגנה על ביטחונו',
+  hint:'מה ההורים מנסים להגן עליו? ומה נפגע בילד עצמו מהבדיקה?',
+  verdict:'כאשר שתי זכויות של אותו ילד מתנגשות, אין עדיפות אוטומטית לאחת מהן. בית המשפט בוחן איזו פגיעה תהיה קטנה יותר ואיזו החלטה מגנה טוב יותר על טובת הילד. בהתאם לגיל הילד, לרמת הסיכון ולנסיבות המקרה, ייתכן שתינתן עדיפות מסוימת לביטחון על פני פרטיותו - אך תוך הגבלת הפגיעה בפרטיות למינימום הנדרש.',
+  real:'הורים מורשים לפקח על קטינים, אך ככל שהילד גדל מצופה מהם לאזן בין השגחה לבין כיבוד פרטיותו ההולכת ומתרחבת.',
+  feedbackMap:{
+    within:'ההכרעה שלכם משקפת היטב את העיקרון: נטייה מסוימת לטובת הביטחון, מבלי לבטל את הפרטיות לחלוטין - בדיוק האיזון שבית המשפט מחפש כאן.',
+    nearLow:'קרוב! ההכרעה שלכם נתנה משקל רב יותר לזכות לפרטיות, אך במקרה זה בית המשפט בוחן גם את זכותו של הילד לביטחון. לעיתים, כאשר קיימת סכנה ממשית, ניתן להגביל במידה מסוימת את הפרטיות כדי להגן על הביטחון.',
+    farLow:'ההכרעה שלכם נותנת משקל גדול מאוד לפרטיות. שימו לב: כדי להגן על הביטחון של הילד, מקבלים לעיתים להגביל באופן מסוים את פרטיותו - לא לבטלה, אבל גם לא להתעלם מהסיכון.',
+    nearHigh:'קרוב! ההכרעה שלכם נתנה משקל רב יותר לפיקוח, אך גם כשמגינים על הביטחון יש להשתדל לפגוע כמה שפחות בפרטיות הילד.',
+    farHigh:'ההכרעה שלכם נותנת משקל רב מאוד לפיקוח ההורי. גם כשמותר להגביל פרטיות כדי להגן על ביטחון, יש לעשות זאת במידה המתאימה לסכנה בפועל - ולא באופן גורף וקבוע.'
+  },
+  reasons:[
+    'כי ילדים לא צריכים פרטיות בכלל',
+    'כי כך אני חושב שצריך לעשות בבית שלי',
+    {t:'כי הפגיעה בפרטיות צריכה להתאים למידת הסיכון האמיתי, ולא להיות קבועה וגורפת', ok:true},
+    'כי ההורים שילמו על הטלפון אז הוא שלהם'
+  ],
+  bonus:'איך אפשר לבנות אמון בין הורה לילד כך שלא יהיה צריך לבדוק את הטלפון כל הזמן?',
+  courtRange:[55,70],
+  bonusModel:'ההורים יכולים להסביר לילד למה הם בודקים, ולעשות זאת רק לפרק זמן מוגבל אם יש חשד ממשי - לא כהרגל קבוע.'
+},
+{
+  title:'תיק מס׳ 3 — הגבלות הקורונה',
+  text:'בתקופת הקורונה הגבילה המדינה את היציאה מהבית למרחק של 100 מטר, והתירה עבודה רק בתפקידים חיוניים — כדי לשמור על בריאות הציבור.',
+  correctPair:['movement','life'],
+  sideA:'movement', sideB:'life',
+  sliderA:'חופש תנועה מלא', sliderB:'הגבלה מלאה למען הבריאות',
+  hint:'מה ההגבלה לוקחת מהאנשים? ועל מה היא מנסה להגן?',
+  verdict:'במצבי חירום בריאותיים בתי המשפט נותנים למדינה מרחב פעולה רחב יותר להגביל זכויות כמו חופש תנועה — אך ההגבלה חייבת להיות זמנית, פרופורציונלית, ולא חריגה מהנדרש להתמודדות עם הסיכון בפועל.',
+  real:'בג"ץ דן בכמה מהגבלות הקורונה ובחן אם הן פוגעות בזכויות מעבר למידה שנדרשה כדי להתמודד עם הסיכון הבריאותי.',
+  reasons:[
+    'כי המדינה יכולה להגביל זכויות תמיד כשהיא רוצה',
+    'כי בריאות חשובה מכל זכות אחרת בכל מצב',
+    {t:'כי כשמדובר בסכנת חיים זמנית וגדולה, מקבלים הגבלה זמנית וקצובה בזמן', ok:true},
+    'כי כולם הסכימו אז זה בסדר'
+  ],
+  bonus:'אילו דרכים יכלו לאזן בין שמירה על הבריאות לבין פגיעה קלה יותר בחופש התנועה?',
+  courtRange:[60,85],
+  bonusModel:'אפשר לקבוע הגבלות שונות לפי רמת הסיכון בכל אזור (ולא אחידות לכל הארץ), ולעדכן אותן לעיתים קרובות לפי הנתונים.'
+},
+{
+  title:'תיק מס׳ 4 — השטח הצבאי הסגור',
+  text:'הצבא הכריז על שטח מסוים כשטח אימונים סגור, ומנע מתושבים להיכנס אליו.',
+  correctPair:['movement','life'],
+  sideA:'movement', sideB:'life',
+  sliderA:'חופש תנועה מלא לתושבים', sliderB:'סגירת השטח לביטחון',
+  hint:'מה התושבים מאבדים? ועל מה הצבא מנסה לשמור?',
+  verdict:'ביטחון המדינה הוא אינטרס ציבורי משמעותי, ובתי המשפט נוטים לתת לצבא שיקול דעת מקצועי בנושא. עם זאת, גם כאן נבדק שהסגירה אכן נדרשת, מוגבלת בזמן ובשטח, ואינה שרירותית.',
+  real:'בג"ץ בוחן מקרים כאלה תוך מתן משקל לשיקול הדעת הצבאי, ובמקביל בודק את הפרופורציונליות של הפגיעה בתושבים.',
+  reasons:[
+    'כי הצבא תמיד צודק',
+    'כי תושבים לא צריכים להיכנס לשטחים סגורים בכלל',
+    {t:'כי לסגירה יש מטרה ביטחונית ברורה, והתושבים יכולים להשתמש בשטחים אחרים', ok:true},
+    'כי זה מה שתמיד עושים בשטחים צבאיים'
+  ],
+  bonus:'איך אפשר להודיע לתושבים על סגירת שטח כך שתפגע בהם כמה שפחות?',
+  courtRange:[55,80],
+  bonusModel:'הצבא יכול להודיע מראש ולתאם זמני אימונים כך שהשטח יהיה סגור לפרקי זמן קצרים ומוגדרים, ולא קבוע לתמיד.'
+},
+{
+  title:'תיק מס׳ 5 — הסוד של אמיר',
+  text:'אמיר סיפר לאיתן סוד מסוכן. איתן נבהל והחליט לספר את הסוד ליועצת בית הספר.',
+  correctPair:['privacy','life'],
+  sideA:'privacy', sideB:'life',
+  sliderA:'פרטיות מלאה של אמיר', sliderB:'חשיפה מלאה ליועצת',
+  hint:'על מה איתן מנסה להגן? ומה נפגע מהחשיפה?',
+  verdict:'כשמדובר בסכנה אמיתית לחיים או לביטחון, הפרטיות נסוגה מפני הצורך להגן על האדם עצמו. ככל שהסכנה ברורה ומוחשית יותר — כך גדלה ההצדקה לחשוף את הסוד, גם בלי רשות.',
+  real:'אנשי מקצוע כמו יועצות ומורים מחויבים לעיתים בחוק לדווח על מצבים של סכנה לשלום הילד, גם על חשבון סודיות.',
+  reasons:[
+    'כי סוד הוא סוד ואסור לספר אותו בשום מקרה',
+    'כי איתן רצה להרגיש חשוב',
+    {t:'כי כשיש סכנה אמיתית לחיים, ההגנה על האדם גוברת על זכותו לפרטיות', ok:true},
+    'כי יועצות תמיד צריכות לדעת הכל על כל תלמיד'
+  ],
+  bonus:'האם איתן היה צריך לדבר עם אמיר לפני שפנה ליועצת? למה?',
+  courtRange:[60,90],
+  bonusModel:'איתן יכול להציע לאמיר לפנות בעצמו ליועצת, ורק אם אמיר מתעקש שלא לעשות זאת ויש סכנה ממשית - לפנות בעצמו.'
+},
+{
+  title:'תיק מס׳ 6 — הכתבה על האדם המפורסם',
+  text:'עיתונאי מפרסם כתבה על חשד שאדם מפורסם ביצע עבירה פלילית, כולל שמו ותמונתו.',
+  correctPair:['dignity','expression'],
+  sideA:'dignity', sideB:'expression',
+  sliderA:'הגנה מלאה על השם הטוב', sliderB:'חופש ביטוי וזכות הציבור לדעת',
+  hint:'מה עומד לאבד האדם החשוד? ומה הציבור מרוויח מהפרסום?',
+  verdict:'כשמדובר בחשד בלבד, ולא בהרשעה, בתי המשפט מאזנים בין זכות הציבור לדעת לבין הזכות לשם טוב, ולעיתים מגבילים פרסום פרטים מזהים כל עוד לא הוכחה אשמה — כדי לא לגרום לפגיעה שאי אפשר לתקן.',
+  real:'במקרים מסוימים בתי המשפט הגבילו פרסום שמות וזהות בשלב החשד בלבד, מתוך דאגה לפגיעה בלתי הפיכה בשם הטוב לפני שהתקיים הליך משפטי.',
+  reasons:[
+    'כי כל מה שכתוב בעיתון הוא תמיד נכון',
+    'כי אדם מפורסם מאבד את כל הזכויות שלו לפרטיות ולשם טוב',
+    {t:'כי בשלב של חשד בלבד, הפגיעה האפשרית בשם הטוב גדולה ובלתי הפיכה, וצריך להיזהר בפרסום פרטים מזהים', ok:true},
+    'כי לציבור יש זכות לדעת כל פרט קטן על כל אדם'
+  ],
+  bonus:'איך אפשר לדווח לציבור על מקרה כזה בלי לפגוע בשם הטוב של מי שעדיין לא הוכח כאשם?',
+  courtRange:[30,50],
+  bonusModel:'העיתונאי יכול לדווח על החשד ועל פרטי האירוע בלי לפרסם שם ותמונה מזהים, לפחות עד שיתקבל הליך משפטי.'
+}
+];
+
+let cur=0, score=0, maxScore=0;
+let history=[]; // {identifyOk, sliderVal, reasonOk, bonusFilled}
+let step=1, selected=[], identifyTries=0, reasonLocked=false;
+
+function startGame(){
+  switchScreen('screen-game');
+  cur=0; renderCase();
+}
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function rightChip(id, extraClass=''){
+  const r=RIGHTS[id];
+  return `<span class="chip ${extraClass}" data-id="${id}" onclick="toggleChip('${id}')"><span>${r.icon}</span>${r.name}</span>`;
+}
+
+function renderCase(){
+  step=1; selected=[]; identifyTries=0; reasonLocked=false;
+  const c=CASES[cur];
+  const pct=Math.round((cur)/CASES.length*100);
+  const game=document.getElementById('screen-game');
+  game.innerHTML = `
+    <div class="progress-row"><span>${c.title}</span><span class="score-pill">⭐ ${score} נק'</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="case-tab">תיק מספר ${cur+1} מתוך ${CASES.length}</div>
+    <div class="case-file" id="case-file">
+      <div class="stamp" id="stamp">נחתם<br>בבית<br>המשפט</div>
+      <h3>📁 פתיחת התיק</h3>
+      <p class="case-text">${c.text}</p>
+      <div class="step-label">שלב 1 · אילו זכויות מתנגשות?</div>
+      <div class="chips" id="chips">
+        ${Object.keys(RIGHTS).map(id=>rightChip(id)).join('')}
+      </div>
+      <div class="hint" id="hint">${c.hint}</div>
+      <div class="btn-row"><button class="btn" id="checkBtn" onclick="checkIdentify()" disabled>בדקו זיהוי ✔</button></div>
+      <div id="step2area"></div>
+    </div>
+  `;
+}
+
+function toggleChip(id){
+  if(step!==1) return;
+  const el=document.querySelector(`.chip[data-id="${id}"]`);
+  if(el.classList.contains('selected')){
+    el.classList.remove('selected');
+    selected=selected.filter(x=>x!==id);
+  } else {
+    if(selected.length>=2) return;
+    el.classList.add('selected');
+    selected.push(id);
+  }
+  document.getElementById('checkBtn').disabled = selected.length!==2;
+}
+
+function checkIdentify(){
+  identifyTries++;
+  const c=CASES[cur];
+  const ok = selected.length===2 && c.correctPair.every(r=>selected.includes(r));
+  if(ok){
+    selected.forEach(id=>document.querySelector(`.chip[data-id="${id}"]`).classList.add('correct'));
+    document.getElementById('checkBtn').style.display='none';
+    document.getElementById('hint').style.display='none';
+    history[cur] = history[cur] || {};
+    history[cur].identifyOk = identifyTries===1;
+    if(identifyTries===1){ score+=20; maxScore+=20; } else { maxScore+=20; }
+    setTimeout(()=>renderStep2(),350);
+  } else {
+    selected.forEach(id=>{
+      const el=document.querySelector(`.chip[data-id="${id}"]`);
+      el.classList.add('wrong');
+      setTimeout(()=>el.classList.remove('wrong','selected'),500);
+    });
+    selected=[];
+    document.getElementById('checkBtn').disabled=true;
+    document.getElementById('hint').style.display='block';
+  }
+}
+
+function renderStep2(){
+  step=2;
+  const c=CASES[cur];
+  const area=document.getElementById('step2area');
+  area.innerHTML = `
+    <div class="step-label" style="margin-top:22px;">שלב 2 · עד כמה כל זכות צריכה לגבור?</div>
+    <div class="scale-zone">
+      <div class="scale-stage">
+        <div class="pillar-foot"></div>
+        <div class="pillar"></div>
+        <div class="pillar-collar"></div>
+        <div class="finial"></div>
+        <div class="beam" id="beam">
+          <div class="pan-wrap pan-a" id="panA">
+            <div class="chain-v"><span></span><span></span></div>
+            <div class="bowl"></div>
+            <div class="pan-name">${RIGHTS[c.sideA].name}</div>
+          </div>
+          <div class="pan-wrap pan-b" id="panB">
+            <div class="chain-v"><span></span><span></span></div>
+            <div class="bowl"></div>
+            <div class="pan-name">${RIGHTS[c.sideB].name}</div>
+          </div>
+        </div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-labels"><span>${c.sliderB}</span><span>${c.sliderA}</span></div>
+        <input type="range" min="0" max="100" value="50" id="balanceSlider" oninput="tiltScale(this.value)">
+        <div class="range-track"><div class="range-marker" id="rangeMarker"></div></div>
+      </div>
+    </div>
+    <div class="slider-feedback" id="sliderFeedback"></div>
+    <div class="btn-row"><button class="btn" onclick="confirmDecision()">⚖️ קבעו את ההכרעה</button></div>
+    <div id="step3area"></div>
+  `;
+}
+
+function tiltScale(val){
+  const angle = (val-50)/50*14;
+  document.getElementById('beam').style.transform = `rotate(${angle}deg)`;
+  document.getElementById('panA').style.transform = `rotate(${-angle}deg)`;
+  document.getElementById('panB').style.transform = `rotate(${-angle}deg)`;
+}
+
+function confirmDecision(){
+  const val = Number(document.getElementById('balanceSlider').value);
+  const c = CASES[cur];
+  history[cur].sliderVal = val;
+  score+=20; maxScore+=20;
+  document.getElementById('balanceSlider').disabled=true;
+
+  const [lo,hi] = c.courtRange;
+  const marker = document.getElementById('rangeMarker');
+  marker.style.left = lo+'%';
+  marker.style.width = (hi-lo)+'%';
+  marker.innerHTML = '<span class="range-marker-label">⚖️ אזור מקובל בפסיקה</span>';
+  marker.classList.add('show');
+
+  let fb;
+  const fm = c.feedbackMap;
+  if(val>=lo && val<=hi){
+    fb = fm && fm.within ? fm.within : `ההכרעה שלכם (${val}) נמצאת בתוך הטווח שבו נוטים בתי המשפט להכריע במקרים כאלה. נימוק מבוסס!`;
+  } else if(val<lo){
+    const diff=lo-val;
+    if(diff<=12){
+      fb = fm && fm.nearLow ? fm.nearLow : `קרובים! ההכרעה שלכם נתנה קצת יותר משקל ל"${RIGHTS[c.sideA].name}" משבתי המשפט נוטים בפועל.`;
+    } else {
+      fb = fm && fm.farLow ? fm.farLow : `ההכרעה שלכם נותנת משקל גדול בהרבה ל"${RIGHTS[c.sideA].name}" מהמגמה הרווחת בפסיקה. זו טענה אפשרית - אך ברוב המקרים כאלה הדגש נוטה יותר ל"${RIGHTS[c.sideB].name}".`;
+    }
+  } else {
+    const diff=val-hi;
+    if(diff<=12){
+      fb = fm && fm.nearHigh ? fm.nearHigh : `קרובים! ההכרעה שלכם נתנה קצת יותר משקל ל"${RIGHTS[c.sideB].name}" משבתי המשפט נוטים בפועל.`;
+    } else {
+      fb = fm && fm.farHigh ? fm.farHigh : `ההכרעה שלכם נותנת משקל גדול בהרבה ל"${RIGHTS[c.sideB].name}" מהמגמה הרווחת בפסיקה. זו טענה אפשרית - אך ברוב המקרים כאלה הדגש נוטה יותר ל"${RIGHTS[c.sideA].name}".`;
+    }
+  }
+  const fbBox = document.getElementById('sliderFeedback');
+  fbBox.innerHTML = `<b>משוב:</b> ${fb}`;
+  fbBox.style.display='block';
+
+  document.querySelectorAll('#step2area .btn').forEach(b=>b.style.display='none');
+  renderStep3();
+}
+
+function renderStep3(){
+  step=3;
+  const c=CASES[cur];
+  const area=document.getElementById('step3area');
+  document.getElementById('stamp').classList.add('show');
+  area.innerHTML = `
+    <div class="verdict-box" style="margin-top:18px;">
+      <h4>📜 פסק הדין</h4>
+      <p>${c.verdict}</p>
+    </div>
+    <div class="real-ruling"><b>מה קרה במציאות:</b> ${c.real}</div>
+    <div class="step-label" style="margin-top:18px;">שלב 3 · מה הנימוק החזק ביותר?</div>
+    <div class="reason-grid" id="reasonGrid"></div>
+    <div class="reason-feedback" id="reasonFeedback"></div>
+    <div id="step4area"></div>
+  `;
+  const grid=document.getElementById('reasonGrid');
+  c.reasons.forEach((r,i)=>{
+    const text = typeof r==='string' ? r : r.t;
+    const ok = typeof r==='object' && r.ok;
+    const div=document.createElement('div');
+    div.className='reason-card';
+    div.innerHTML = `<span class="check-icon"></span><span class="reason-text">${text}</span>`;
+    div.onclick=()=>pickReason(div, ok);
+    grid.appendChild(div);
+  });
+}
+
+function pickReason(el, ok){
+  if(reasonLocked) return;
+  reasonLocked=true;
+  document.querySelectorAll('.reason-card').forEach(c=>{
+    if(c.querySelector('.reason-text').textContent === (CASES[cur].reasons.find(r=>r.ok)||{}).t) c.classList.add('correct');
+  });
+  if(!ok) el.classList.add('wrong-pick');
+  history[cur].reasonOk = ok;
+  maxScore+=30;
+  if(ok) score+=30;
+
+  const fb=document.getElementById('reasonFeedback');
+  fb.innerHTML = ok
+    ? `<b>✔ נכון!</b> זה הנימוק המבוסס ביותר מבחינה משפטית.`
+    : `<b>שימו לב:</b> זו טענה שאפשר לנסות לטעון, אך הנימוק המסומן בירוק הוא המבוסס ביותר במקרה הזה.`;
+  fb.style.display='block';
+
+  const row=document.createElement('div');
+  row.className='btn-row';
+  row.style.marginTop='14px';
+  row.innerHTML = `<button class="btn" onclick="renderStep4()">המשיכו ←</button>`;
+  fb.after(row);
+}
+
+function renderStep4(){
+  step=4;
+  const c=CASES[cur];
+  const area=document.getElementById('step4area');
+  maxScore+=10;
+  area.innerHTML = `
+    <div class="step-label" style="margin-top:18px;">בונוס · מה הייתם משנים כדי לפגוע בזכויות כמה שפחות?</div>
+    <p style="font-size:14px;opacity:.8;margin:4px 0 8px;">${c.bonus}</p>
+    <textarea id="bonusText" placeholder="כתבו רעיון קצר..."></textarea>
+    <div class="btn-row"><button class="btn" onclick="submitBonus()">בדקו את הרעיון שלי ←</button></div>
+  `;
+}
+
+function submitBonus(){
+  const text=document.getElementById('bonusText').value.trim();
+  history[cur].bonusFilled = text.length>3;
+  if(history[cur].bonusFilled) score+=10;
+  const c=CASES[cur];
+  document.getElementById('bonusText').disabled=true;
+  const area=document.getElementById('step4area');
+  area.querySelectorAll('.btn-row').forEach(el=>el.remove());
+  const note=document.createElement('div');
+  note.className='real-ruling';
+  note.style.marginTop='12px';
+  note.innerHTML = `<b>💡 כיוון אפשרי לתשובה (להשוואה לרעיון שלכם):</b> ${c.bonusModel}`;
+  area.appendChild(note);
+  const row=document.createElement('div');
+  row.className='btn-row';
+  row.innerHTML = `<button class="btn" onclick="finishCase()">סיימו תיק זה ←</button>`;
+  area.appendChild(row);
+}
+
+function finishCase(){
+  cur++;
+  if(cur===2 || cur===4){
+    renderGoldenRule();
+  } else if(cur>=CASES.length){
+    renderEnd();
+  } else {
+    switchScreen('screen-game');
+    renderCase();
+  }
+}
+
+function renderGoldenRule(){
+  switchScreen('screen-rule');
+  document.getElementById('screen-rule').innerHTML = `
+    <div class="gold-rule">
+      <div class="icon">💡</div>
+      <h3>כלל הזהב של בג"ץ</h3>
+      <p>בית המשפט כמעט אף פעם לא מבטל זכות לחלוטין.<br>
+      הוא מנסה לאזן בין הזכויות המתנגשות, כך שהפגיעה בכל אחת מהן תהיה הקטנה ביותר האפשרית.</p>
+      <div class="btn-row"><button class="btn" onclick="continueAfterRule()">לתיק הבא →</button></div>
+    </div>
+  `;
+}
+function continueAfterRule(){
+  switchScreen('screen-game');
+  renderCase();
+}
+
+function renderEnd(){
+  switchScreen('screen-end');
+  const idOk = history.filter(h=>h.identifyOk).length;
+  const reasonOk = history.filter(h=>h.reasonOk).length;
+  const avgSlider = history.reduce((a,h)=>a+h.sliderVal,0)/history.length;
+  const securityLean = Math.round(avgSlider);
+  const libertyLean = 100-securityLean;
+
+  const badges=[];
+  if(idOk>=5) badges.push({icon:'🎯', name:'מאזן־מאסטר'});
+  if(reasonOk>=4) badges.push({icon:'🧠', name:'קול ההיגיון'});
+  if(history.filter(h=>h.bonusFilled).length>=4) badges.push({icon:'✍️', name:'פותר יצירתי'});
+  if(libertyLean>=55) badges.push({icon:'🔒', name:'שומר הפרטיות'});
+  if(securityLean>=55) badges.push({icon:'🛡️', name:'קול הביטחון'});
+  if(badges.length===0) badges.push({icon:'⚖️', name:'שופט מאוזן'});
+
+  document.getElementById('screen-end').innerHTML = `
+    <h2 class="display" style="text-align:center;color:var(--gold-light);">🏅 הסתיים החקירה המשפטית</h2>
+    <p style="text-align:center;opacity:.85;">ניקוד סופי: ${score} מתוך ${maxScore}</p>
+
+    <div class="intro-card">
+      <h2>הפרופיל המשפטי שלכם</h2>
+      <div class="profile-bar-row">
+        <div class="profile-bar-label"><span>דיוק בזיהוי זכויות</span><span>${idOk}/${CASES.length}</span></div>
+        <div class="profile-bar"><div class="profile-bar-fill" style="width:${idOk/CASES.length*100}%"></div></div>
+      </div>
+      <div class="profile-bar-row">
+        <div class="profile-bar-label"><span>נימוקים משפטיים חזקים</span><span>${reasonOk}/${CASES.length}</span></div>
+        <div class="profile-bar"><div class="profile-bar-fill" style="width:${reasonOk/CASES.length*100}%"></div></div>
+      </div>
+      <div class="profile-bar-row">
+        <div class="profile-bar-label"><span>נטייה לפרטיות וחופש</span><span>${libertyLean}%</span></div>
+        <div class="profile-bar"><div class="profile-bar-fill" style="width:${libertyLean}%"></div></div>
+      </div>
+      <div class="profile-bar-row">
+        <div class="profile-bar-label"><span>נטייה לביטחון וסדר</span><span>${securityLean}%</span></div>
+        <div class="profile-bar"><div class="profile-bar-fill" style="width:${securityLean}%"></div></div>
+      </div>
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:0;">אין כאן "נטייה נכונה" — כל שופט מאזן קצת אחרת, וזה בדיוק העניין.</p>
+    </div>
+
+    <div class="badges">
+      ${badges.map(b=>`<div class="badge"><div class="b-icon">${b.icon}</div><div class="b-name">${b.name}</div></div>`).join('')}
+    </div>
+
+    <div class="certificate" id="certificate">
+      <div style="font-size:34px;">⚖️</div>
+      <h2>תעודת הוסמכה</h2>
+      <p style="margin:0 0 14px;">בזאת מוסמך/ת</p>
+      <input type="text" id="studentName" placeholder="השם שלך" />
+      <p style="margin:16px 0 0;">לשופט/ת בג"ץ צעיר/ה<br>על פתרון ${CASES.length} תיקים בהצלחה</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" onclick="window.print()">🖨️ הדפסת תעודה</button>
+      <button class="btn btn-ghost" onclick="restartGame()" style="margin-right:10px;">התחילו מחדש</button>
+    </div>
+  `;
+}
+
+function restartGame(){
+  cur=0; score=0; maxScore=0; history=[];
+  switchScreen('screen-intro');
+}
+</script>
+</body>
+</html>
